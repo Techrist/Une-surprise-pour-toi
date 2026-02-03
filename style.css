@@ -3,8 +3,9 @@
     --deep-red: #ffc3a0;
     --white: #ffffff;
     --shadow: rgba(0, 0, 0, 0.1);
-    --envelope-w: 1800px;
-    --envelope-h: 1200px;
+    /* On définit une base stable pour le calcul des triangles */
+    --env-w: 600px; 
+    --env-h: 400px;
 }
 
 * {
@@ -25,29 +26,29 @@ body {
 
 .container {
     position: relative;
-    width: 80%;
-    max-width: 800px;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 20px;
 }
 
 /* Enveloppe Style */
 .envelope-wrapper {
     cursor: pointer;
     transition: transform 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .envelope {
     position: relative;
-    width: var(--envelope-w);
-    max-width: 70vw; /* Sécurité pour ne pas dépasser l'écran */
-    height: 50vh; /* Utilise 70% de la hauteur de l'écran */
+    width: var(--env-w);
+    max-width: 90vw; /* S'adapte à la largeur de l'écran */
+    height: var(--env-h);
     background-color: #f1f1f1;
     box-shadow: 0 30px 90px rgba(0,0,0,0.2);
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 
 .flap {
@@ -55,10 +56,9 @@ body {
     top: 0;
     width: 0;
     height: 0;
-    /* Calcul dynamique pour rester proportionnel à la largeur */
-    border-left: calc(min(var(--envelope-w), 70vw) / 2) solid transparent;
-    border-right: calc(min(var(--envelope-w), 70vw) / 2) solid transparent;
-    border-top: 35vh solid #f1f1f1; 
+    border-left: calc(min(var(--env-w), 70vw) / 2) solid transparent;
+    border-right: calc(min(var(--env-w), 70vw) / 2) solid transparent;
+    border-top: calc(var(--env-h) / 2) solid #f1f1f1; 
     z-index: 3;
     transition: transform 0.8s ease-in-out;
     transform-origin: top;
@@ -69,21 +69,22 @@ body {
     bottom: 0;
     width: 0;
     height: 0;
-    border-left: calc(min(var(--envelope-w), 70vw) / 2) solid #fff;
-    border-right: calc(min(var(--envelope-w), 70vw) / 2) solid #fff;
-    border-bottom: 35vh solid #eee;
+    border-left: calc(min(var(--env-w), 70vw) / 2) solid #fff;
+    border-right: calc(min(var(--env-w), 70vw) / 2) solid #fff;
+    border-bottom: calc(var(--env-h) / 2) solid #eee;
     z-index: 2;
 }
 
 .letter {
     position: absolute;
-    bottom: 20px;
-    width: 80%;
-    height: 80%;
+    bottom: 5%;
+    left: 5%;
+    width: 90%;
+    height: 90%;
     background: white;
     z-index: 1;
     transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
-    padding: 50px;
+    padding: 20px;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -92,86 +93,87 @@ body {
     box-shadow: 0 0 40px rgba(0,0,0,0.1);
 }
 
-/* Sortie de la lettre version géante */
+/* Sortie de la lettre */
 .envelope-wrapper.open .letter {
-    transform: translateY(-40vh);
+    transform: translateY(-50%);
     z-index: 4;
 }
 
 .question {
     font-family: 'Dancing Script', cursive;
-    font-size: 5rem; /* Texte énorme */
+    font-size: 2.5rem;
     color: #e91e63;
-    margin-bottom: 50px;
+    margin-bottom: 20px;
+}
+
+/* --- AJUSTEMENTS RESPONSIVE --- */
+
+/* Pour les tablettes et petits ordinateurs */
+@media (max-width: 768px) {
+    :root {
+        --env-w: 450px;
+        --env-h: 300px;
+    }
+    .question { font-size: 1.8rem; }
+    .instruction { font-size: 1.2rem; }
+}
+
+/* Pour les mobiles */
+@media (max-width: 480px) {
+    :root {
+        --env-w: 300px;
+        --env-h: 200px;
+    }
+    .question { font-size: 1.4rem; }
+    .instruction { font-size: 1rem; }
+    
+    .envelope-wrapper.open .letter {
+        transform: translateY(-40%); /* On monte moins haut sur petit écran */
+    }
+    
+    button {
+        padding: 10px 20px !important;
+        font-size: 0.9rem !important;
+    }
+}
+
+/* Style des boutons (Harmonisation) */
+.buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    width: 100%;
 }
 
 button {
-    padding: 25px 60px;
-    font-size: 1.3rem; /* Boutons massifs */
+    padding: 15px 35px;
+    border: none;
     border-radius: 50px;
-    margin: 0 30px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    font-size: 1.1rem;
 }
+
+#btn-yes { background-color: #ff4d6d; color: white; }
+#btn-no { background-color: #ececec; color: #666; position: relative; }
+
 .instruction {
-    margin-top: 30px;
+    margin-top: 20px;
     font-family: 'Dancing Script', cursive;
-    font-size: 2rem;
+    font-size: 1.5rem;
     color: white;
+    text-align: center;
     text-shadow: 1px 1px 5px rgba(0,0,0,0.2);
 }
 
-/* Animation Ouverture */
-.envelope-wrapper.open .flap {
-    transform: rotateX(180deg);
-    z-index: 0;
-}
-
-.envelope-wrapper.open .letter {
-    transform: translateY(-120px);
-    z-index: 2;
-}
-
-/* Boutons */
-.buttons {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-}
-
-button {
-    padding: 8px 15px;
-    border: none;
-    border-radius: 20px;
-    cursor: pointer;
-    font-family: 'Poppins', sans-serif;
-    transition: transform 0.2s;
-}
-
-#btn-yes {
-    background-color: #ff4d6d;
-    color: white;
-}
-
-#btn-no {
-    background-color: #ddd;
-    position: relative;
-}
-
-/* Success Message */
+.envelope-wrapper.open .flap { transform: rotateX(180deg); z-index: 0; }
 .hidden { display: none; }
+#success-message { text-align: center; animation: fadeIn 1s ease-in; }
+.final-text { font-family: 'Dancing Script', cursive; color: white; font-size: 2.5rem; padding: 20px; }
 
-#success-message {
-    text-align: center;
-    animation: fadeIn 1s ease-in;
-}
-
-.final-text {
-    font-family: 'Dancing Script', cursive;
-    color: white;
-    font-size: 2.5rem;
-    padding: 20px;
-}
-
-/* Pluie de coeurs */
+/* Animation de chute des cœurs */
 .heart {
     position: fixed;
     font-size: 20px;
@@ -181,11 +183,5 @@ button {
     animation: fall linear forwards;
 }
 
-@keyframes fall {
-    to { transform: translateY(105vh); }
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
+@keyframes fall { to { transform: translateY(105vh); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

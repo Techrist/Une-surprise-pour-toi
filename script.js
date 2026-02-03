@@ -28,51 +28,53 @@ function initializeBtnPosition() {
  */
 document.addEventListener('mousemove', (e) => {
     if (!envelope.classList.contains('open')) return;
-
-    // Au premier mouvement proche, on stabilise le bouton
     if (!isInitialized) initializeBtnPosition();
 
     const mouseX = e.clientX;
     const mouseY = e.clientY;
-
     const btnRect = btnNo.getBoundingClientRect();
     const btnCenterX = btnRect.left + btnRect.width / 2;
     const btnCenterY = btnRect.top + btnRect.height / 2;
 
     const distance = Math.hypot(mouseX - btnCenterX, mouseY - btnCenterY);
 
-    // Distance de détection très courte (comme tu voulais au début)
-    if (distance < 45) {
+    // On réduit la zone de détection : le bouton ne bouge que si on est très près (40px)
+    if (distance < 40) {
         const centerX = window.innerWidth / 2;
         const centerY = window.innerHeight / 2;
         
-        // On réduit l'offset à 80px pour que le bouton reste "proche" du coeur
+        // OFFSET RÉDUIT : Le bouton reste très proche du centre
+        // Avant il était à 250px, on le passe à 80px
         const offset = 80; 
 
         let newX, newY;
 
+        // On définit des positions de "fuite" très serrées autour du bouton OUI
         switch (moveIndex % 4) {
-            case 0: // Droite
+            case 0: // Juste à droite du centre
                 newX = centerX + offset;
                 newY = centerY + 50; 
                 break;
-            case 1: // Bas
+            case 1: // Juste en dessous
                 newX = centerX;
-                newY = centerY + offset + 50;
+                newY = centerY + offset + 20;
                 break;
-            case 2: // Gauche
+            case 2: // Juste à gauche
                 newX = centerX - offset;
                 newY = centerY + 50;
                 break;
-            case 3: // Haut
+            case 3: // Juste au dessus
                 newX = centerX;
                 newY = centerY - 20; 
                 break;
         }
 
+        btnNo.style.position = 'fixed';
         btnNo.style.left = `${newX - btnRect.width / 2}px`;
         btnNo.style.top = `${newY - btnRect.height / 2}px`;
-        btnNo.style.transition = 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+        
+        // Transition plus rapide (0.2s) pour un effet de petit saut nerveux
+        btnNo.style.transition = 'all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1)';
         
         moveIndex++;
     }
